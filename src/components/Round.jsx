@@ -24,6 +24,10 @@ export default function Round({ question, onComplete, onSkip, language = 'sv' })
     setAttempts(0)
   }, [question?.id])
 
+  // Defensive: during quick state transitions the parent can briefly pass
+  // an out-of-range index. Render nothing instead of crashing.
+  if (!question) return null
+
   const handleBeat1Submit = () => {
     setShowReveal(true)
     setAttempts(attempts + 1)

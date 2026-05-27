@@ -77,6 +77,11 @@ export function useGameState() {
     setCurrentRoundIndex(prev => prev + 1)
   }, [])
 
+  // Jump to a specific round index (with bounds clamp).
+  const setRoundIndex = useCallback((idx) => {
+    setCurrentRoundIndex(Math.max(0, idx))
+  }, [])
+
   // Check if stage is complete (all questions answered correctly at least once)
   const isStagComplete = useCallback(() => {
     const stageQIds = stageQuestions.map(q => q.id)
@@ -130,6 +135,7 @@ export function useGameState() {
 
     // Navigation
     nextRound,
+    setRoundIndex,
     nextStage,
     initializeStage,
 

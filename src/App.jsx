@@ -3,7 +3,7 @@ import { useGameState } from './hooks/useGameState'
 import LanguageReadingSelect from './components/LanguageReadingSelect'
 import ModeSelect from './components/ModeSelect'
 import StageMap from './components/StageMap'
-import Round from './components/Round'
+import QuizRound from './components/QuizRound'
 import BallotGuide from './components/BallotGuide'
 import ErrorBoundary from './components/ErrorBoundary'
 import ElectionCountdown from './components/ElectionCountdown'
@@ -33,7 +33,17 @@ export default function App() {
   const handleQuestionComplete = (qId, isCorrect, points = 0) => {
     gameState.markQuestionAnswered(qId, isCorrect, points)
 
-    if (isCorrect && gameState.isStagComplete()) {
+    // React state updates are async, so gameState.answeredQuestions is stale
+    // here. Simulate the post-update state to check stage completion and to
+    // pick the next round index without going out of bounds.
+    const nextAnswered = {
+      ...gameState.answeredQuestions,
+      [qId]: { isCorrect, attempts: (gameState.answeredQuestions[qId]?.attempts || 0) + 1 },
+    }
+    const stageQs = gameState.stageQuestions
+    const allCorrect = stageQs.every(q => nextAnswered[q.id]?.isCorrect === true)
+
+    if (allCorrect) {
       setShowConfetti(true)
       setTimeout(() => {
         if (gameState.currentStage < 3) {
@@ -44,11 +54,22 @@ export default function App() {
         }
         setShowConfetti(false)
       }, 2000)
-    } else if (!isCorrect) {
-      gameState.nextRound()
-    } else {
-      gameState.nextRound()
+      return
     }
+
+    // Find the next question that isn't yet correctly answered, starting after
+    // the current index and wrapping around. Falls back to current index if
+    // somehow nothing matches (shouldn't happen given allCorrect check above).
+    const startIdx = gameState.currentRoundIndex
+    let nextIdx = startIdx
+    for (let i = 1; i <= stageQs.length; i++) {
+      const candidate = (startIdx + i) % stageQs.length
+      if (nextAnswered[stageQs[candidate].id]?.isCorrect !== true) {
+        nextIdx = candidate
+        break
+      }
+    }
+    gameState.setRoundIndex(nextIdx)
   }
 
   const lang = gameState.language
@@ -81,8 +102,8 @@ export default function App() {
           )}
 
           {gameState.quizState === 'quiz' && gameState.stageQuestions.length > 0 && (
-            <Round
-              question={gameState.stageQuestions[gameState.currentRoundIndex]}
+            <QuizRound
+              questionData={gameState.stageQuestions[gameState.currentRoundIndex]}
               onComplete={handleQuestionComplete}
               language={lang}
             />
