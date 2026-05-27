@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import { t } from '../i18n/t'
 
-export default function ModeSelect({ onModeSelect, userXP = 0, streak = 0 }) {
+export default function ModeSelect({ onModeSelect, userXP = 0, streak = 0, language = 'sv' }) {
   const [hoveredMode, setHoveredMode] = useState(null)
   const [selectedMode, setSelectedMode] = useState(null)
 
@@ -14,7 +15,7 @@ export default function ModeSelect({ onModeSelect, userXP = 0, streak = 0 }) {
     <div className="mode-select-redesigned">
       {/* Header with XP & Streak */}
       <div className="mode-header">
-        <h1>🎮 Välj ditt läge</h1>
+        <h1>{t('mode.title', language)}</h1>
         <div className="header-stats">
           <div className="stat">
             <span className="stat-icon">⭐</span>
@@ -29,7 +30,7 @@ export default function ModeSelect({ onModeSelect, userXP = 0, streak = 0 }) {
         </div>
       </div>
 
-      <p className="mode-subtitle">Två sätt att spela — välj vad som passar dig.</p>
+      <p className="mode-subtitle">{t('mode.subtitle', language)}</p>
 
       <div className="mode-cards-container">
         {/* LEARN MODE */}
@@ -41,32 +42,32 @@ export default function ModeSelect({ onModeSelect, userXP = 0, streak = 0 }) {
         >
           <div className="mode-header-inner">
             <span className="mode-emoji">📚</span>
-            <h2>Lär dig</h2>
-            <span className="mode-badge">Recommended</span>
+            <h2>{t('mode.learn.title', language)}</h2>
+            <span className="mode-badge">{t('mode.learn.badge', language)}</span>
           </div>
 
-          <p className="mode-tagline">Ingen tidsgräns. Perfekt för att lära sig civiken.</p>
+          <p className="mode-tagline">{t('mode.learn.tagline', language)}</p>
 
           <div className="mode-features">
             <div className="feature">
               <span className="feature-icon">🌍</span>
-              <span>Alla språk & lättläst</span>
+              <span>{t('mode.feature.languages', language)}</span>
             </div>
             <div className="feature">
               <span className="feature-icon">🎧</span>
-              <span>Lyssningsknapp</span>
+              <span>{t('mode.feature.listen', language)}</span>
             </div>
             <div className="feature">
               <span className="feature-icon">⏱️</span>
-              <span>Egna takter</span>
+              <span>{t('mode.feature.pace', language)}</span>
             </div>
             <div className="feature">
               <span className="feature-icon">📋</span>
-              <span>Din röstguide</span>
+              <span>{t('mode.feature.guide', language)}</span>
             </div>
           </div>
 
-          <div className="mode-cta">Starta →</div>
+          <div className="mode-cta">{t('mode.cta.start', language)}</div>
         </button>
 
         {/* LIGHTNING MODE */}
@@ -78,36 +79,36 @@ export default function ModeSelect({ onModeSelect, userXP = 0, streak = 0 }) {
         >
           <div className="mode-header-inner">
             <span className="mode-emoji">⚡</span>
-            <h2>Blixt</h2>
-            <span className="mode-badge unlock-soon">Låses upp senare</span>
+            <h2>{t('mode.lightning.title', language)}</h2>
+            <span className="mode-badge unlock-soon">{t('mode.lightning.badge', language)}</span>
           </div>
 
-          <p className="mode-tagline">Snabb & konkurrensutsatt. Slåss för topplaceringen.</p>
+          <p className="mode-tagline">{t('mode.lightning.tagline', language)}</p>
 
           <div className="mode-features">
             <div className="feature">
               <span className="feature-icon">⏰</span>
-              <span>Tidsklocka</span>
+              <span>{t('mode.feature.timer', language)}</span>
             </div>
             <div className="feature">
               <span className="feature-icon">🏆</span>
-              <span>Tävlingspoäng</span>
+              <span>{t('mode.feature.compScore', language)}</span>
             </div>
             <div className="feature">
               <span className="feature-icon">📊</span>
-              <span>Leaderboard</span>
+              <span>{t('mode.feature.leaderboard', language)}</span>
             </div>
             <div className="feature">
               <span className="feature-icon">🔗</span>
-              <span>Dela resultat</span>
+              <span>{t('mode.feature.share', language)}</span>
             </div>
           </div>
 
-          <div className="mode-cta">🔒 Låst</div>
+          <div className="mode-cta">{t('mode.cta.locked', language)}</div>
         </button>
       </div>
 
-      <p className="mode-note">💡 Spela Lär dig när du vill. Blixt låses upp efter första gången.</p>
+      <p className="mode-note">{t('mode.note', language)}</p>
 
       <style>{`
         .mode-select-redesigned {

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
+import { t } from '../i18n/t'
 
-export default function StageMap({ currentStage, stageProgress, onStartStage, userXP = 0 }) {
+export default function StageMap({ currentStage, stageProgress, onStartStage, userXP = 0, language = 'sv' }) {
   const [unlockedAnimation, setUnlockedAnimation] = useState({})
   const [completedAnimation, setCompletedAnimation] = useState({})
 
@@ -17,24 +18,24 @@ export default function StageMap({ currentStage, stageProgress, onStartStage, us
   const stages = [
     {
       num: 1,
-      title: 'Din vardag',
-      description: 'Trafik, skola, vänner',
+      title: t('stage.1.title', language),
+      description: t('stage.1.desc', language),
       emoji: '🏘️',
       color: '#0ea5a5',
       xpReward: 50
     },
     {
       num: 2,
-      title: 'Pengar & framtid',
-      description: 'Jobb, bostad, hälsa',
+      title: t('stage.2.title', language),
+      description: t('stage.2.desc', language),
       emoji: '💰',
       color: '#a855a8',
       xpReward: 100
     },
     {
       num: 3,
-      title: 'Röst & rättigheter',
-      description: 'Röstning, migration, lag',
+      title: t('stage.3.title', language),
+      description: t('stage.3.desc', language),
       emoji: '🗳️',
       color: '#f97316',
       xpReward: 150
@@ -45,12 +46,12 @@ export default function StageMap({ currentStage, stageProgress, onStartStage, us
     <div className="stage-map-redesigned">
       {/* XP Header */}
       <div className="stage-map-header">
-        <h1>🎯 Din resa</h1>
+        <h1>{t('stage.headerTitle', language)}</h1>
         <div className="xp-bar">
           <div className="xp-fill" style={{ width: `${Math.min((userXP % 100) / 100 * 100, 100)}%` }}></div>
           <span className="xp-text">{userXP % 100} / 100 XP</span>
         </div>
-        <p className="stage-subtitle">Slutför alla tre steg för att låsa upp din röstguide.</p>
+        <p className="stage-subtitle">{t('stage.subtitle', language)}</p>
       </div>
 
       <div className="stages-grid">
@@ -74,7 +75,7 @@ export default function StageMap({ currentStage, stageProgress, onStartStage, us
                 <div className="stage-icon-circle">{stage.emoji}</div>
 
                 <div className="stage-info">
-                  <h2>Steg {stage.num}</h2>
+                  <h2>{t('stage.stageLabel', language)} {stage.num}</h2>
                   <h3>{stage.title}</h3>
                   <p>{stage.description}</p>
                 </div>
@@ -97,16 +98,16 @@ export default function StageMap({ currentStage, stageProgress, onStartStage, us
                   </div>
                 )}
 
-                {!isUnlocked && <div className="lock-badge">🔒 Låst</div>}
+                {!isUnlocked && <div className="lock-badge">{t('stage.locked', language)}</div>}
 
-                {isCompleted && <div className="complete-badge">✅ Klar!</div>}
+                {isCompleted && <div className="complete-badge">{t('stage.done', language)}</div>}
 
                 <button
                   className={`stage-button ${isUnlocked ? 'start' : 'locked'}`}
                   onClick={() => isUnlocked && onStartStage(stage.num)}
                   disabled={!isUnlocked}
                 >
-                  {isCompleted ? '↻ Repetera' : isUnlocked ? 'Starta →' : '🔒'}
+                  {isCompleted ? t('stage.replay', language) : isUnlocked ? t('stage.start', language) : '🔒'}
                 </button>
 
                 {isUnlocked && (

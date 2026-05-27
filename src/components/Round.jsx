@@ -1,13 +1,28 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { CIVICS_LEVELS } from '../data/civicsMappings'
+import { t } from '../i18n/t'
+import { qt } from '../data/questions'
 
-export default function Round({ question, onComplete, onSkip }) {
+export default function Round({ question, onComplete, onSkip, language = 'sv' }) {
   const [beat, setBeat] = useState(1) // 1 = guess, 2 = comprehension check
   const [guessValue, setGuessValue] = useState('')
+  const [selectedChoiceIdx, setSelectedChoiceIdx] = useState(null)
   const [selectedLevel, setSelectedLevel] = useState(null)
   const [showReveal, setShowReveal] = useState(false)
   const [feedbackMessage, setFeedbackMessage] = useState('')
   const [attempts, setAttempts] = useState(0)
+
+  // Reset local state whenever the question changes so a previous round's
+  // reveal/selection doesn't leak into the next one.
+  useEffect(() => {
+    setBeat(1)
+    setGuessValue('')
+    setSelectedChoiceIdx(null)
+    setSelectedLevel(null)
+    setShowReveal(false)
+    setFeedbackMessage('')
+    setAttempts(0)
+  }, [question?.id])
 
   const handleBeat1Submit = () => {
     setShowReveal(true)
@@ -21,19 +36,19 @@ export default function Round({ question, onComplete, onSkip }) {
 
   const handleBeat2Submit = () => {
     if (!selectedLevel) {
-      setFeedbackMessage('Please select an answer')
+      setFeedbackMessage(t('round.pleaseSelect', language))
       return
     }
 
     const isCorrect = question.whoDecides.includes(selectedLevel)
 
     if (isCorrect) {
-      setFeedbackMessage('✓ Correct!')
+      setFeedbackMessage(t('round.correct', language))
       setTimeout(() => {
         onComplete(question.id, true, 10) // 10 points for correct comprehension
       }, 500)
     } else {
-      setFeedbackMessage('✗ Try again — this question will come back.')
+      setFeedbackMessage(t('round.tryAgain', language))
       setTimeout(() => {
         onComplete(question.id, false) // Wrong answer, loop back
       }, 1000)
@@ -45,8 +60,8 @@ export default function Round({ question, onComplete, onSkip }) {
       <div className="round-container">
         {beat === 1 && (
           <div className="beat-1">
-            <h2 className="question-prompt">{question.guessPrompt}</h2>
-            <p className="subtitle">Make your best guess.</p>
+            <h2 className="question-prompt">{qt(question.guessPrompt, language)}</h2>
+            <p className="subtitle">{t('round.makeGuess', language)}</p>
 
             <div className="guess-area">
               {question.stockholmComparison ? (
@@ -62,11 +77,34 @@ export default function Round({ question, onComplete, onSkip }) {
                   />
                   <div className="slider-label">{guessValue || 50}</div>
                 </div>
+              ) : question.choices ? (
+                // Multi-choice for non-numeric questions
+                <div className="choices">
+                  {question.choices.map((choice, idx) => {
+                    const isSelected = selectedChoiceIdx === idx
+                    const showResult = showReveal
+                    const isCorrect = choice.isCorrect
+                    let className = 'choice-button'
+                    if (showResult && isCorrect) className += ' correct'
+                    else if (showResult && isSelected && !isCorrect) className += ' wrong'
+                    else if (isSelected) className += ' selected'
+                    return (
+                      <button
+                        key={idx}
+                        className={className}
+                        onClick={() => !showReveal && setSelectedChoiceIdx(idx)}
+                        disabled={showReveal}
+                      >
+                        {qt(choice, language)}
+                      </button>
+                    )
+                  })}
+                </div>
               ) : (
-                // Text input for non-numeric answers
+                // Fallback text input (kept for safety; shouldn't trigger with current data)
                 <input
                   type="text"
-                  placeholder="Your answer..."
+                  placeholder={t('round.yourAnswerPlaceholder', language)}
                   value={guessValue}
                   onChange={(e) => setGuessValue(e.target.value)}
                   className="text-input"
@@ -75,28 +113,32 @@ export default function Round({ question, onComplete, onSkip }) {
             </div>
 
             {!showReveal && (
-              <button className="btn-primary" onClick={handleBeat1Submit}>
-                Reveal Answer
+              <button
+                className="btn-primary"
+                onClick={handleBeat1Submit}
+                disabled={question.choices && selectedChoiceIdx === null}
+              >
+                {t('round.revealAnswer', language)}
               </button>
             )}
 
             {showReveal && (
               <div className="reveal-section">
-                <h3 className="real-answer">The answer: <strong>{question.realAnswer}</strong></h3>
+                <h3 className="real-answer">{t('round.theAnswer', language)} <strong>{qt(question.realAnswer, language)}</strong></h3>
                 {question.stockholmComparison && (
                   <div className="comparison">
                     <div className="comparison-item jarva">
-                      <span className="label">Järva</span>
+                      <span className="label">{t('round.jarva', language)}</span>
                       <span className="value">{question.stockholmComparison.järva} {question.stockholmComparison.unit}</span>
                     </div>
                     <div className="comparison-item stockholm">
-                      <span className="label">Stockholm</span>
+                      <span className="label">{t('round.stockholm', language)}</span>
                       <span className="value">{question.stockholmComparison.stockholm} {question.stockholmComparison.unit}</span>
                     </div>
                   </div>
                 )}
                 <button className="btn-primary" onClick={handleBeat1Continue}>
-                  Next: What decides this?
+                  {t('round.nextWhoDecides', language)}
                 </button>
               </div>
             )}
@@ -105,8 +147,13 @@ export default function Round({ question, onComplete, onSkip }) {
 
         {beat === 2 && (
           <div className="beat-2">
-            <h2 className="question-prompt">So which of your three votes decides this?</h2>
-            <p className="subtitle hint">Choose one: Kommun · Region · Riksdag</p>
+            <div className="question-recap">
+              <span className="recap-label">{t('round.theAnswer', language)}</span>
+              <strong>{qt(question.realAnswer, language)}</strong>
+              <p className="recap-prompt">{qt(question.guessPrompt, language)}</p>
+            </div>
+            <h2 className="question-prompt">{t('round.whichVoteDecides', language)}</h2>
+            <p className="subtitle hint">{t('round.chooseOne', language)}</p>
 
             <div className="civics-buttons">
               {['kommun', 'region', 'riksdag'].map(level => (
@@ -119,8 +166,8 @@ export default function Round({ question, onComplete, onSkip }) {
                     backgroundColor: selectedLevel === level ? CIVICS_LEVELS[level].color + '20' : 'white'
                   }}
                 >
-                  <span className="level-label">{CIVICS_LEVELS[level].shortLabel}</span>
-                  <span className="level-name">{CIVICS_LEVELS[level].name}</span>
+                  <span className="level-label">{t(`civics.${level}.short`, language)}</span>
+                  <span className="level-name">{t(`civics.${level}.name`, language)}</span>
                 </button>
               ))}
             </div>
@@ -133,13 +180,13 @@ export default function Round({ question, onComplete, onSkip }) {
 
             {!feedbackMessage && (
               <button className="btn-primary" onClick={handleBeat2Submit}>
-                Submit Answer
+                {t('round.submit', language)}
               </button>
             )}
 
             {attempts > 1 && !feedbackMessage && (
               <p className="hint-text">
-                💡 Hint: {question.onYourBallot}
+                {t('round.hint', language)} {qt(question.onYourBallot, language)}
               </p>
             )}
           </div>
@@ -222,6 +269,82 @@ export default function Round({ question, onComplete, onSkip }) {
           font-size: 1.5rem;
           font-weight: 700;
           color: #0ea5a5;
+        }
+
+        .question-recap {
+          background: #f0f9f9;
+          border-left: 4px solid #0ea5a5;
+          padding: 0.9rem 1.1rem;
+          border-radius: 8px;
+          margin-bottom: 1.25rem;
+          font-size: 0.95rem;
+          color: #333;
+        }
+
+        .question-recap .recap-label {
+          color: #0ea5a5;
+          font-weight: 700;
+          margin-right: 0.4rem;
+          font-size: 0.85rem;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+        }
+
+        .question-recap .recap-prompt {
+          margin: 0.5rem 0 0;
+          color: #666;
+          font-size: 0.9rem;
+          font-style: italic;
+        }
+
+        .choices {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 0.6rem;
+        }
+
+        .choice-button {
+          width: 100%;
+          padding: 1rem 1.25rem;
+          border: 2px solid #ddd;
+          border-radius: 10px;
+          background: white;
+          font-size: 1rem;
+          text-align: left;
+          cursor: pointer;
+          transition: all 0.15s ease;
+          font-family: inherit;
+          color: #333;
+        }
+
+        .choice-button:hover:not(:disabled) {
+          border-color: #0ea5a5;
+          background: #f0f9f9;
+          transform: translateY(-1px);
+        }
+
+        .choice-button.selected {
+          border-color: #0ea5a5;
+          background: #e6f7f7;
+          box-shadow: 0 0 0 3px rgba(14, 165, 165, 0.15);
+        }
+
+        .choice-button.correct {
+          border-color: #10b981;
+          background: #ecfdf5;
+          color: #047857;
+          font-weight: 600;
+        }
+
+        .choice-button.wrong {
+          border-color: #f97316;
+          background: #fef3f2;
+          color: #b45309;
+          text-decoration: line-through;
+        }
+
+        .choice-button:disabled {
+          cursor: default;
         }
 
         .text-input {

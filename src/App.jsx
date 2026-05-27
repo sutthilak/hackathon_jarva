@@ -9,6 +9,7 @@ import ErrorBoundary from './components/ErrorBoundary'
 import ElectionCountdown from './components/ElectionCountdown'
 import Confetti from './components/Confetti'
 import Mascot from './components/Mascot'
+import { t, dirFor } from './i18n/t'
 
 export default function App() {
   const gameState = useGameState()
@@ -50,13 +51,15 @@ export default function App() {
     }
   }
 
+  const lang = gameState.language
+
   return (
     <ErrorBoundary>
-      <div className="app">
+      <div className="app" dir={dirFor(lang)} lang={lang}>
         <header className="top-bar">
-          <span>Järva Röst 🗳️</span>
-          <ElectionCountdown />
-          <span>Score: {gameState.score}</span>
+          <div className="top-bar-logo">🗳️</div>
+          <ElectionCountdown language={lang} />
+          <span>{t('header.score', lang)} {gameState.score}</span>
         </header>
 
         <main>
@@ -65,7 +68,7 @@ export default function App() {
           )}
 
           {gameState.quizState === 'modeSelect' && (
-            <ModeSelect onModeSelect={handleModeSelect} />
+            <ModeSelect onModeSelect={handleModeSelect} language={lang} />
           )}
 
           {gameState.quizState === 'stageMap' && (
@@ -73,6 +76,7 @@ export default function App() {
               currentStage={gameState.currentStage}
               stageProgress={gameState.stageProgress}
               onStartStage={handleStartStage}
+              language={lang}
             />
           )}
 
@@ -80,6 +84,7 @@ export default function App() {
             <Round
               question={gameState.stageQuestions[gameState.currentRoundIndex]}
               onComplete={handleQuestionComplete}
+              language={lang}
             />
           )}
 
